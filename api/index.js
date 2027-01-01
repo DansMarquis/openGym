@@ -14,6 +14,7 @@
 //   POST /api/logout          POST /api/logout/all
 //   GET  /api/data            GET  /api/data/rev       PUT  /api/data
 //   GET  /api/account/passkeys   POST /api/pair/create   POST /api/pair/redeem
+//   GET  /api/token/me        GET  /api/token/data   (read-only, only with API_TOKEN set)
 //
 // Web Push and gym-time reminders use Redis plus QStash Free (docs/VERCEL.md).
 // The optional MCP bridge and mobile pairing use short-lived, password-confirmed pairing codes.
@@ -29,6 +30,7 @@ import { hashPassword, verifyPassword, passwordProblem, POLICY_ERRORS } from './
 import { pushRoute, scheduledRoute, pushConfigured, schedulerConfigured } from './_lib/web-push.js';
 import { validTime, validOpeningDay } from '../frontend/src/lib/training-hours.js';
 import { motivation } from './_lib/motivation.js';
+import { tokenCors, tokenMe, tokenData } from './_lib/api-token.js';
 
 const INVITE_ONLY = /^(1|true|yes|on)$/i.test(process.env.INVITE_ONLY || '');
 const ALLOW_GUEST = !/^(0|false|no|off)$/i.test(process.env.ALLOW_GUEST || '');
@@ -285,11 +287,14 @@ const routes = {
   'GET /api/data/rev': getDataRev,
   'PUT /api/data': putData,
   'GET /api/motivation': motivation,
+  'GET /api/token/me': tokenMe,
+  'GET /api/token/data': tokenData,
 };
 
 export default async function handler(req, res) {
   const path = apiPath(req);
   nativeCors(req, res);
+  if (path.startsWith('/api/token/')) tokenCors(res);
   try {
     if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
     if (!csrfOk(req)) return json(res, 403, { error: 'bad origin', code: 'csrf' });

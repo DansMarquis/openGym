@@ -56,6 +56,7 @@ The frontend degrades on a 501 instead of hanging. This is a stripped-down openG
 | `INVITE_ONLY` | no | Off by default. |
 | `DEFAULT_LANG` | no | e.g. `en`. |
 | `SESSION_DAYS` | no | Cookie lifetime, default `90`. |
+| `API_TOKEN` | no | Lets one outside app (Orbit) **read** the owner's training data. Generate: `echo "ogt_$(openssl rand -hex 32)"`. Unset = off. |
 
 ## Deploy steps
 
